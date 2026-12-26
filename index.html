@@ -2,108 +2,121 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b28">
 <title>Airport Ground Manager</title>
-<meta name="claude:search" content="An airport ground handling game based on UK and Ireland airports with fictional airlines. Unload, fuel, cater, clean and push back aircraft, buy vehicles, run a maintenance hangar and respond to emergencies. Made for phones.">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e4e9ec;--ink:#17232e;--card:#fff;--paint:#ffcb05;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a23;--ink:#e8eef2;--card:#1d2a36;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101a23;--ink:#e8eef2;--card:#1d2a36;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:12px}
-h1{font-size:21px;margin:0 0 8px}h2{font-size:17px;margin:16px 0 6px}
-button,select{font:inherit;color:inherit;background:var(--bg);border:2px solid #8896;border-radius:8px;padding:8px;min-height:44px;margin:4px 4px 0 0}
-button.go{border-color:var(--paint)}button:disabled{opacity:.4}
-.c{background:var(--card);border-radius:8px;padding:10px;margin-bottom:8px}
-.alert{border:3px solid #d92d20}
+:root{color-scheme:dark;--bg:#0b1420;--panel:#142233;--panel2:#1b2d40;--ink:#edf4fa;--muted:#9eb0c1;--line:#2c4358;--accent:#f4c542;--green:#54c69a;--red:#f47777;--blue:#65b8ed}
+:root[data-theme=light]{color-scheme:light;--bg:#e9eef2;--panel:#fff;--panel2:#f1f5f8;--ink:#172635;--muted:#617486;--line:#ccd7df;--accent:#d4a400;--green:#168b64;--red:#c94040;--blue:#197bb4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.12em}
+select,button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:40px}
+button{cursor:pointer}button:disabled{opacity:.38;cursor:not-allowed}.primary{background:var(--accent);color:#17202a;border-color:var(--accent);font-weight:800}.danger{border-color:var(--red);color:var(--red)}.small{padding:6px 9px;min-height:32px;font-size:12px}
+main{max-width:850px;margin:auto;padding:12px}.toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.toolbar select{flex:1;min-width:150px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px}.stat b{display:block;font-size:17px}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.panel h2{font-size:15px;margin:0 0 10px}.muted{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pill{display:inline-block;border-radius:20px;padding:3px 8px;font-size:10px;background:var(--panel2);color:var(--muted)}.good{color:var(--green)}.bad{color:var(--red)}
+nav{position:fixed;z-index:10;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:6px 7px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+nav button{border:0;background:transparent;min-height:48px;padding:5px 2px;font-size:10px;color:var(--muted)}nav button.active{background:var(--panel2);color:var(--accent);font-weight:800}nav .ico{display:block;font-size:17px;margin-bottom:2px}
+.airport{height:210px;background:linear-gradient(145deg,#203b3a,#142b32);border-radius:11px;position:relative;overflow:hidden;border:1px solid #46615e;margin:8px 0}
+.runway{position:absolute;left:7%;top:41%;width:86%;height:38px;background:#38464c;border:2px solid #718084;transform:rotate(-8deg);border-radius:3px}
+.runway:after{content:"";position:absolute;left:5%;right:5%;top:50%;border-top:2px dashed #d7dedc}
+.taxi{position:absolute;left:9%;top:31%;width:82%;height:92px;border:3px solid #879e87;border-top-color:transparent;border-bottom-color:transparent;border-radius:50%;transform:rotate(-8deg)}
+.stand{position:absolute;width:34px;height:27px;border:1px solid #9fb5b3;border-radius:5px;background:#284c4c;color:white;font-size:10px;display:grid;place-items:center}
+.stand.occupied{background:#9b7623;border-color:#f5d16b}.stand.alert{background:#913e45;border-color:#ff9a9a}
+.airlabel{position:absolute;left:10px;bottom:8px;color:#dbe9e5;font-size:10px;letter-spacing:.08em}
+.flight{border-left:3px solid var(--blue)}.flight.emergency{border-left-color:var(--red)}.progress{height:6px;background:var(--panel2);border-radius:10px;overflow:hidden;margin-top:6px}.progress i{display:block;height:100%;background:var(--green)}
+.empty{text-align:center;color:var(--muted);padding:18px}.field{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.field:last-child{border:0}
+.pop{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-start;justify-content:flex-start;padding:env(safe-area-inset-top) 10px 10px}.pop>section{margin-top:8px;width:min(420px,100%);max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 12px 40px #0006}
+@media(min-width:650px){main{padding:18px}.airport{height:250px}.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<main>
-<h1>Airport Ground Manager</h1>
-<select id="ap" aria-label="Airport"></select><button id="pause">Pause</button><button id="reset">Restart airport</button>
-<p><b id="top"></b><br><span id="msg" aria-live="polite">Put a waiting flight on a stand, then send your vehicles.</span></p>
-<div id="game"></div>
-</main>
+<header><div class="brand">AIRPORT <span style="color:var(--accent)">GROUND</span><small>OPERATIONS CONTROL</small></div><div class="toolbar"><select id="airport" aria-label="Select airport"></select><button id="pause" class="small">Ⅱ</button></div></header>
+<main><div id="app"></div></main>
+<nav id="nav"><button data-tab="overview" class="active"><span class="ico">◫</span>Overview</button><button data-tab="flights"><span class="ico">✈</span>Flights</button><button data-tab="fleet"><span class="ico">▣</span>Fleet</button><button data-tab="buildings"><span class="ico">▥</span>Buildings</button><button data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
+<div id="modal"></div>
 <script>
-// code: [name, start stands, max stands, largest size, seconds between arrivals]
-const AP={LHR:['London Heathrow',5,14,3,9],LGW:['London Gatwick',4,12,3,11],MAN:['Manchester',4,11,3,13],STN:['London Stansted',3,10,3,14],DUB:['Dublin',4,11,3,12],EDI:['Edinburgh',3,9,3,15],BHX:['Birmingham',3,9,3,16],BFS:['Belfast International',3,8,3,18],CWL:['Cardiff',2,6,3,24],ORK:['Cork',2,6,2,22],SNN:['Shannon',2,6,3,25],INV:['Inverness',2,4,2,28]};
-const AIR=['Puffin Air','Shamrise','Thistlejet','Albion Blue','Red Kite'];
-const PL=[0,['Harrow Wren',500],['Corrib C200',1100],['Harrow Albatross',2600]];
-// vehicle: [name, upgraded type, price, seconds]
-const V={bag:['Baggage cart','Belt loader',800,8],fuel:['Fuel bowser','Hydrant dispenser',1500,10],cat:['Catering truck','High loader',900,7],clean:['Cleaning van','Cabin crew bus',600,6],tug:['Pushback tug','Towbarless tug',1800,5],eng:['Engineer van','Mobile workshop',1600,14],fire:['Fire engine','Rapid foam tender',4000,15],med:['Ambulance','Paramedic unit',2500,15],police:['Police car','Armed response unit',2500,15]};
-const JOB={bag:'Unload bags',fuel:'Refuel',cat:'Catering',clean:'Clean cabin',load:'Load bags',tug:'Push back'};
-const EM=[['fire','Engine fire'],['med','Passenger taken ill'],['police','Security alert']];
-const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n),money=n=>'£'+n.toLocaleString();
-let code='MAN',g,paused=false,down=false,armed=0;
-try{const c=localStorage.getItem('agm-ap');if(AP[c])code=c}catch(e){}
-function fresh(){const v={};for(const k in V)v[k]={n:k=='eng'?0:1,up:0,busy:[]};return{cash:3000,rep:100,stands:Array(AP[code][1]).fill(null),q:[],next:2,v,bays:0,hangar:[],em:null,id:1}}
-function load(){g=null;try{g=JSON.parse(localStorage.getItem('agm2-'+code))}catch(e){}g=g||fresh();draw()}
-function save(){try{localStorage.setItem('agm2-'+code,JSON.stringify(g));localStorage.setItem('agm-ap',code)}catch(e){}}
-const say=t=>$('msg').textContent=t;
-const free=k=>g.v[k].n-g.v[k].busy.length;
-const secs=k=>Math.round(V[k][3]*(g.v[k].up?.6:1));
-const use=(k,t)=>g.v[k].busy.push(t);
-const vk=j=>j=='load'?'bag':j;
-// jobs open now, in order: unload, then fuel/catering/clean, then load, then push back
-function open(f){const d=f.done;if(!d.bag)return['bag'];const m=['fuel','cat','clean'].filter(j=>!d[j]);return m.length?m:!d.load?['load']:['tug']}
-const btn=(a,t,off,go)=>`<button data-a="${a}"${off?' disabled':''}${go?' class="go"':''}>${t}</button>`;
+'use strict';
+const $=id=>document.getElementById(id), money=n=>'£'+Math.floor(n).toLocaleString('en-GB'), rand=n=>Math.floor(Math.random()*n);
+const AIRPORTS={
+LHR:['London Heathrow',5,14,3,10],LGW:['London Gatwick',4,12,3,12],MAN:['Manchester',4,11,3,13],STN:['London Stansted',3,10,3,15],DUB:['Dublin',4,11,3,13],EDI:['Edinburgh',3,9,3,16],BHX:['Birmingham',3,9,3,17],BFS:['Belfast International',3,8,3,18],CWL:['Cardiff',2,6,3,23],ORK:['Cork',2,6,2,22],SNN:['Shannon',2,6,3,24],INV:['Inverness',2,4,2,28]};
+const AIRLINES=['Puffin Air','Shamrise','Thistlejet','Albion Blue','Red Kite'];
+const AIRCRAFT=[['Harrow Wren',1,520],['Corrib C200',2,1050],['Harrow Albatross',3,2450]];
+const VEHICLES={bag:['Baggage loader',650,8],fuel:['Fuel bowser',1250,10],cat:['Catering truck',850,8],clean:['Cabin service van',550,7],tug:['Pushback tug',1450,6],eng:['Engineer van',1550,12],fire:['Airport fire engine',3600,14],med:['Airport ambulance',2200,14],police:['Airport police vehicle',2100,14]};
+const TASKS={bag:'Unload baggage',fuel:'Refuel aircraft',cat:'Catering',clean:'Cabin cleaning',load:'Load baggage',tug:'Pushback & departure'};
+let code='MAN',state,tab='overview',paused=false,theme='dark',rate=1,modal=null;
+function fresh(){return{cash:3000,rep:100,stands:Array(AIRPORTS[code][1]).fill(null),queue:[],fleet:Object.fromEntries(Object.keys(VEHICLES).map(k=>[k,{count:k==='eng'?0:1,upgrade:false,busy:0}])),bays:0,hangar:[],emergency:null,next:5,serial:1,frequency:1}}
+function load(){try{state=JSON.parse(localStorage.getItem('agm-'+code))}catch(e){}if(!state||!state.stands||!state.fleet)state=fresh();draw()}
+function save(){try{localStorage.setItem('agm-'+code,JSON.stringify(state));localStorage.setItem('agm-airport',code)}catch(e){}}
+function free(k){let v=state.fleet[k];return Math.max(0,v.count-(v.busy>0?1:0))}
+function taskTime(k){return Math.max(3,Math.round(VEHICLES[k][2]*(state.fleet[k].upgrade?.65:1)))}
+function say(s){state.message=s}
+function addFlight(){let a=AIRCRAFT[rand(AIRCRAFT.length)],air=rand(AIRLINES.length),id=state.serial++;state.queue.push({id,no:AIRLINES[air].slice(0,2).toUpperCase()+(100+rand(899)),airline:AIRLINES[air],type:a[0],size:a[1],pay:a[2],wait:100,done:{},doing:null,fault:Math.random()<.07});}
+function startTask(index,key){let f=state.stands[index],vehicle=key==='load'?'bag':key;if(!f||!free(vehicle))return;let duration=taskTime(vehicle);state.fleet[vehicle].busy=duration;f.doing={key,vehicle,left:duration,total:duration};}
+function nextTasks(f){if(!f.done.bag)return['bag'];let mid=['fuel','cat','clean'].filter(k=>!f.done[k]);if(mid.length)return mid;if(!f.done.load)return['load'];return['tug']}
+function completeTask(i,f){let job=f.doing.key;f.done[job]=true;f.doing=null;if(job==='tug'){state.cash+=f.pay;state.rep=Math.min(100,state.rep+1);say(f.no+' departed — '+money(f.pay)+' received.');state.stands[i]=null}}
+function assignFlight(qi){let si=state.stands.findIndex(x=>x===null);if(si<0)return;let f=state.queue.splice(qi,1)[0];f.wait=0;state.stands[si]=f;say(f.no+' assigned to stand '+(si+1)+'.')}
+function buy(k){let price=VEHICLES[k][1];if(state.cash<price)return;state.cash-=price;state.fleet[k].count++}
 function draw(){
- const A=AP[code];
- $('top').textContent=`${money(g.cash)}, reputation ${g.rep}%`;
- $('pause').textContent=paused?'Resume':'Pause';
- let h='';
- if(g.em){const e=g.em,k=EM[e.t][0];h+=`<div class="c alert"><b>${EM[e.t][1]}: ${e.no}</b><br>${e.going?'Crew attending, '+e.going+'s':e.left+'s to respond<br>'+btn('em','Send '+V[k][g.v[k].up],!free(k),1)}</div>`}
- h+='<h2>Stands</h2>'+g.stands.map((f,i)=>{let b='Empty';
-  if(f){b=`<b>${f.no}</b> ${AIR[f.a]}, ${PL[f.s][0]}<br>`;
-   if(f.fault)b+='Technical fault<br>'+btn('fix:'+i,'Repair on stand ('+free('eng')+' free)',!free('eng'),1)+btn('han:'+i,'Tow to hangar',g.hangar.length>=g.bays||!free('tug'))+btn('can:'+i,'Cancel flight');
-   else if(f.fix)b+='Engineers working, '+f.fix+'s';
-   else{for(const j in f.doing)b+=`${JOB[j]}: ${f.doing[j]}s<br>`;
-    b+=open(f).filter(j=>!f.doing[j]).map(j=>btn(`job:${i}:${j}`,JOB[j],!free(vk(j)),1)).join('')}}
-  return`<div class="c">Stand ${i+1}<br>${b}</div>`}).join('');
- h+='<h2>Waiting to land</h2>'+(g.q.map((f,i)=>`<div class="c">${f.no} ${AIR[f.a]}, ${PL[f.s][0]}, ${f.wait}s<br>${btn('land:'+i,'Give a stand',!g.stands.includes(null),1)}</div>`).join('')||'<p>Clear skies for now.</p>');
- h+='<h2>Vehicles and services</h2>'+Object.keys(V).map(k=>{const v=g.v[k],x=V[k];return`<div class="c">${x[v.up]}: ${free(k)} of ${v.n} free<br>${btn('buy:'+k,'Buy '+money(x[2]),g.cash<x[2])}${v.up?'':btn('up:'+k,'Upgrade to '+x[1].toLowerCase()+' '+money(x[2]*2),g.cash<x[2]*2)}</div>`}).join('');
- const sc=2000*(g.stands.length-A[1]+1),hc=5000*(g.bays+1);
- h+=`<h2>Buildings</h2><div class="c">Stands: ${g.stands.length} of ${A[2]}<br>${g.stands.length<A[2]?btn('stand','Build stand '+money(sc),g.cash<sc):''}</div><div class="c">Maintenance hangar bays: ${g.hangar.length} in use of ${g.bays}<br>${g.hangar.map(x=>x.no+' '+x.left+'s').join(', ')}${g.bays<3?btn('bay','Build bay '+money(hc),g.cash<hc):''}</div>`;
- $('game').innerHTML=h;
+$('pause').textContent=paused?'▶':'Ⅱ';
+$('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+let ap=AIRPORTS[code],occupied=state.stands.filter(Boolean).length;
+let head='<div class="stats"><div class="stat"><b>'+money(state.cash)+'</b><span>Available funds</span></div><div class="stat"><b>'+state.rep+'%</b><span>Reputation</span></div><div class="stat"><b>'+occupied+'/'+state.stands.length+'</b><span>Occupied stands</span></div><div class="stat"><b>'+state.queue.length+'</b><span>Arrivals waiting</span></div></div>';
+let body='';
+if(tab==='overview'){
+body='<section class="panel"><div class="row"><h2>'+ap[0]+' — Airport overview</h2><span class="pill">LIVE OPERATIONS</span></div><div class="airport"><div class="runway"></div><div class="taxi"></div>'+state.stands.map((f,i)=>'<div class="stand '+(f?(f.fault?'alert':'occupied'):'')+'" style="left:'+(5+(i%7)*13)+'%;top:'+(i<7?8:77)+'%" title="'+(f?f.no:'Empty')+'">'+(f?f.no:'S'+(i+1))+'</div>').join('')+'<div class="airlabel">RUNWAY 09/27 · TAXIWAY · APRON</div></div><p class="muted">Schematic overhead apron view. Gold stands are occupied; red indicates a technical fault.</p><div class="row"><span>Arrivals</span><b>'+state.queue.length+' waiting</b></div><div class="row"><span>Departures in service</span><b>'+occupied+'</b></div></section>';
+if(state.emergency)body+='<section class="panel flight emergency"><div class="row"><h2 class="bad">⚠ '+state.emergency.name+'</h2><span class="pill">'+state.emergency.left+'s remaining</span></div><p>'+state.emergency.flight+' requires '+VEHICLES[state.emergency.service][0]+'. Respond before the timer expires.</p><button class="primary" data-act="respond" '+(free(state.emergency.service)?'':'disabled')+'>Dispatch response vehicle</button></section>';
+body+='<section class="panel"><h2>Latest activity</h2><p class="muted">'+(state.message||'Operations running normally. Assign an arriving aircraft to an available stand.')+'</p><div class="actions"><button data-tab="flights">Manage flights</button><button data-tab="fleet">Open fleet</button></div></section>';
 }
-$('game').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||paused)return;
- const[a,i,j]=b.dataset.a.split(':'),f=g.stands[i];
- if(a=='land'){const s=g.stands.indexOf(null);if(s<0||!g.q[i])return;g.stands[s]=Object.assign(g.q.splice(i,1)[0],{done:{},doing:{}})}
- if(a=='job'&&f&&free(vk(j))){const t=secs(vk(j));f.doing[j]=t;use(vk(j),t)}
- if(a=='fix'){f.fault=0;f.fix=secs('eng');use('eng',f.fix);g.cash+=600}
- if(a=='han'){g.hangar.push({no:f.no,left:45,pay:PL[f.s][1]*2});use('tug',secs('tug'));g.stands[i]=null}
- if(a=='can'){g.stands[i]=null;g.rep=Math.max(0,g.rep-8)}
- if(a=='em'){const k=EM[g.em.t][0];g.em.going=secs(k);use(k,g.em.going)}
- if(a=='buy'){g.cash-=V[i][2];g.v[i].n++}
- if(a=='up'){g.cash-=V[i][2]*2;g.v[i].up=1}
- if(a=='stand'){g.cash-=2000*(g.stands.length-AP[code][1]+1);g.stands.push(null)}
- if(a=='bay'){g.cash-=5000*(g.bays+1);g.bays++}
- save();draw()};
+if(tab==='flights'){
+body+='<section class="panel"><div class="row"><h2>Arrivals queue</h2><span class="pill">'+state.queue.length+' WAITING</span></div>'+(state.queue.length?state.queue.map((f,i)=>'<div class="panel flight"><div class="row"><b>'+f.no+' · '+f.airline+'</b><span class="pill">'+f.wait+'s to divert</span></div><div>'+f.type+' · '+(f.size===1?'Small':f.size===2?'Medium':'Large')+' aircraft · '+money(f.pay)+' handling fee</div><div class="actions"><button class="primary" data-act="assign" data-i="'+i+'" '+(state.stands.some(x=>x===null)&&f.size<=ap[3]?'':'disabled')+'>Assign to stand</button></div></div>').join(''):'<div class="empty">No aircraft currently waiting.</div>')+'</section>';
+body+='<section class="panel"><h2>Aircraft on stand · Departures</h2>'+state.stands.map((f,i)=>{if(!f)return '<div class="field"><span>Stand '+(i+1)+'</span><span class="pill">EMPTY</span></div>';let html='<div class="panel flight"><div class="row"><b>Stand '+(i+1)+' · '+f.no+'</b><span class="pill">'+f.type+'</span></div><p class="muted">'+f.airline+' · Handling '+money(f.pay)+'</p>';if(f.fault&&!f.fixed)html+='<p class="bad">Technical fault detected. Repair required before departure.</p><button data-act="repair" data-i="'+i+'" '+(free('eng')?'':'disabled')+'>Send engineer ('+free('eng')+' free)</button>';else if(f.doing)html+='<p>'+TASKS[f.doing.key]+' — '+f.doing.left+'s remaining</p><div class="progress"><i style="width:'+Math.max(0,100*f.doing.left/f.doing.total)+'%"></i></div>';else html+='<div class="actions">'+nextTasks(f).map(k=>'<button class="'+(k==='tug'?'primary':'')+'" data-act="task" data-i="'+i+'" data-k="'+k+'" '+(free(k==='load'?'bag':k)?'':'disabled')+'>'+TASKS[k]+'</button>').join('')+'</div>';return html+'</div>'}).join('')+'</section>';
+}
+if(tab==='fleet'){
+body='<section class="panel"><h2>Ground service fleet</h2><p class="muted">Vehicles are assigned automatically when you start a service task. Each vehicle can handle one task at a time.</p>'+Object.keys(VEHICLES).map(k=>{let v=state.fleet[k],x=VEHICLES[k];return '<div class="field"><div><b>'+x[0]+'</b><div class="muted">'+free(k)+' available / '+v.count+' owned'+(v.upgrade?' · upgraded':'')+'</div></div><div class="actions"><button class="small" data-act="buy" data-k="'+k+'" '+(state.cash>=x[1]?'':'disabled')+'>Buy '+money(x[1])+'</button>'+(!v.upgrade?'<button class="small" data-act="upgrade" data-k="'+k+'" '+(state.cash>=x[1]*2?'':'disabled')+'>Upgrade '+money(x[1]*2)+'</button>':'')+'</div></div>'}).join('')+'</section>';
+body+='<section class="panel"><h2>Vehicle activity</h2>'+Object.keys(VEHICLES).map(k=>'<div class="field"><span>'+VEHICLES[k][0]+'</span><span class="pill">'+(state.fleet[k].busy?state.fleet[k].busy+'s busy':'Available')+'</span></div>').join('')+'</section>';
+}
+if(tab==='buildings'){
+let standCost=2000*(state.stands.length-ap[1]+1),bayCost=4500*(state.bays+1);
+body='<section class="panel"><h2>Airport infrastructure</h2><div class="field"><div><b>Aircraft stands</b><div class="muted">'+state.stands.length+' built · '+ap[2]+' maximum · aircraft size limit '+ap[3]+'</div></div><button data-act="stand" '+(state.stands.length>=ap[2]||state.cash<standCost?'disabled':'')+'>Build '+money(standCost)+'</button></div><div class="field"><div><b>Maintenance hangar bays</b><div class="muted">'+state.bays+' bays · '+state.hangar.length+' aircraft under repair</div></div><button data-act="bay" '+(state.bays>=4||state.cash<bayCost?'disabled':'')+'>Build '+money(bayCost)+'</button></div></section>';
+body+='<section class="panel"><h2>Maintenance hangar</h2>'+(state.hangar.length?state.hangar.map(h=>'<div class="field"><span>'+h.flight+' · repair '+h.left+'s</span><span>'+money(h.reward)+'</span></div>').join(''):'<div class="empty">No aircraft currently in the hangar.</div>')+'</section>';
+}
+if(tab==='settings'){
+body='<section class="panel"><h2>Game settings</h2><div class="field"><span>Appearance</span><button data-act="theme">'+(theme==='dark'?'Dark mode':'Light mode')+' · Change</button></div><div class="field"><span>Arrival frequency</span><select id="frequency"><option value="0.65">Quiet</option><option value="1">Normal</option><option value="1.5">Busy</option></select></div><div class="field"><span>Simulation speed</span><select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div><p class="muted">Progress is saved automatically in this browser using localStorage. Saves are separate for each airport.</p><button class="danger" data-act="reset">Reset this airport</button></section>';
+}
+$('app').innerHTML=head+body;
+let freq=$('frequency');if(freq)freq.value=state.frequency;let speed=$('speed');if(speed)speed.value=rate;
+}
+function action(act,i,k){
+if(act==='assign')assignFlight(i);
+if(act==='task')startTask(i,k);
+if(act==='repair'){let f=state.stands[i];if(f&&free('eng')){state.fleet.eng.busy=taskTime('eng');f.fault=false;f.fixed=true;f.repairing=taskTime('eng');state.cash=Math.max(0,state.cash-150);say('Engineer dispatched to '+f.no+'.')}}
+if(act==='buy'){let price=VEHICLES[k][1];if(state.cash>=price){state.cash-=price;state.fleet[k].count++}}
+if(act==='upgrade'){let price=VEHICLES[k][1]*2;if(state.cash>=price&&!state.fleet[k].upgrade){state.cash-=price;state.fleet[k].upgrade=true}}
+if(act==='stand'){let a=AIRPORTS[code],cost=2000*(state.stands.length-a[1]+1);if(state.stands.length<a[2]&&state.cash>=cost){state.cash-=cost;state.stands.push(null)}}
+if(act==='bay'){let cost=4500*(state.bays+1);if(state.bays<4&&state.cash>=cost){state.cash-=cost;state.bays++}}
+if(act==='respond'&&state.emergency&&free(state.emergency.service)){let k=state.emergency.service;state.fleet[k].busy=taskTime(k);state.emergency.responding=true;state.emergency.response=taskTime(k);say('Response vehicle dispatched to '+state.emergency.flight+'.')}
+if(act==='theme'){theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme}
+if(act==='reset'){if(confirm('Reset all progress at '+AIRPORTS[code][0]+'? This cannot be undone.')){localStorage.removeItem('agm-'+code);state=fresh();say('Airport progress reset.');}}
+save();draw();
+}
 function tick(){
- const A=AP[code];
- for(const k in V)g.v[k].busy=g.v[k].busy.map(t=>t-1).filter(t=>t>0);
- g.stands.forEach((f,i)=>{if(!f)return;if(f.fix)f.fix--;
-  for(const j in f.doing)if(--f.doing[j]<=0){delete f.doing[j];f.done[j]=1}
-  if(f.done.tug){g.cash+=PL[f.s][1];g.rep=Math.min(100,g.rep+1);say(f.no+' departed, '+money(PL[f.s][1])+' earned.');g.stands[i]=null}});
- g.hangar=g.hangar.filter(x=>{if(--x.left>0)return true;g.cash+=x.pay;say(x.no+' repaired, '+money(x.pay)+' earned.');return false});
- g.q=g.q.filter(f=>{if(--f.wait>0)return true;g.rep=Math.max(0,g.rep-4);say(f.no+' diverted elsewhere.');return false});
- if(--g.next<=0){if(g.q.length<5){const a=R(5);g.q.push({a,s:1+R(A[3]),no:AIR[a].slice(0,2).toUpperCase()+(100+R(900)),wait:60,fault:Math.random()<.08?1:0})}g.next=Math.ceil(A[4]*(.3+Math.random()*1.4))}
- const e=g.em;
- if(!e){if(Math.random()<.008)g.em={t:R(3),no:AIR[R(5)].slice(0,2).toUpperCase()+(100+R(900)),left:30}}
- else if(e.going){if(--e.going<=0){g.cash+=1500;g.rep=Math.min(100,g.rep+5);say('Emergency handled, £1,500 awarded.');g.em=null}}
- else if(--e.left<=0){g.rep=Math.max(0,g.rep-20);say('Emergency response was too slow. Reputation down.');g.em=null}
+for(let k of Object.keys(VEHICLES))if(state.fleet[k].busy>0)state.fleet[k].busy=Math.max(0,state.fleet[k].busy-1);
+state.stands.forEach((f,i)=>{if(!f)return;if(f.doing){f.doing.left--;if(f.doing.left<=0)completeTask(i,f)}if(f.repairing){f.repairing--;if(f.repairing<=0){f.fixed=true;delete f.repairing;say(f.no+' repair completed.')}}});
+state.queue=state.queue.filter(f=>{f.wait--;if(f.wait<=0){state.rep=Math.max(0,state.rep-3);say(f.no+' diverted after waiting too long.');return false}return true});
+if(--state.next<=0){if(state.queue.length<8)addFlight();state.next=Math.max(5,Math.round((13+rand(12))/state.frequency))}
+if(!state.emergency&&Math.random()<.004){let service=['fire','med','police'][rand(3)],flight=state.stands.find(Boolean);if(flight)state.emergency={service,flight:flight.no,name:service==='fire'?'Aircraft fire alert':service==='med'?'Passenger medical emergency':'Airport security incident',left:30,responding:false};}
+if(state.emergency){let e=state.emergency;if(e.responding){e.response--;if(e.response<=0){state.cash+=1200;state.rep=Math.min(100,state.rep+4);say(e.name+' resolved successfully.');state.emergency=null}}else if(--e.left<=0){state.rep=Math.max(0,state.rep-15);say(e.name+' response window missed. Reputation reduced.');state.emergency=null}}
 }
-addEventListener('pointerdown',()=>down=true);
-['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>down=false,80)));
-$('ap').innerHTML=Object.keys(AP).map(k=>`<option value="${k}">${AP[k][0]}</option>`).join('');
-$('ap').value=code;
-$('ap').onchange=e=>{save();code=e.target.value;load();save()};
+$('airport').innerHTML=Object.keys(AIRPORTS).map(k=>'<option value="'+k+'">'+AIRPORTS[k][0]+'</option>').join('');
+try{code=localStorage.getItem('agm-airport')||'MAN'}catch(e){}if(!AIRPORTS[code])code='MAN';$('airport').value=code;
+$('airport').onchange=e=>{save();code=e.target.value;load();};
 $('pause').onclick=()=>{paused=!paused;draw()};
-$('reset').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();say('Tap restart again to erase this airport.');return}g=fresh();save();draw()};
+$('nav').onclick=e=>{let b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;draw()}};
+$('app').onclick=e=>{let b=e.target.closest('[data-act]');if(b)action(b.dataset.act,Number(b.dataset.i),b.dataset.k);let t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;draw()}};
+$('app').onchange=e=>{if(e.target.id==='frequency'){state.frequency=Number(e.target.value);save()}if(e.target.id==='speed'){rate=Number(e.target.value)}};
 load();
-setInterval(()=>{if(paused||document.hidden)return;tick();save();if(!down)draw()},1000);
+setInterval(()=>{if(paused||document.hidden)return;for(let n=0;n<rate;n++)tick();save();draw()},1000);
 </script>
-</body>
-</html>
+</body></html>
