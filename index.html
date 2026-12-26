@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Airport Ground Manager</title>
+<meta name="claude:search" content="An airport ground handling game based on UK and Ireland airports with fictional airlines. Unload, fuel, cater, clean and push back aircraft, buy vehicles, run a maintenance hangar and respond to emergencies. Made for phones.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e4e9ec;--ink:#17232e;--card:#fff;--paint:#ffcb05;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a23;--ink:#e8eef2;--card:#1d2a36;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a23;--ink:#e8eef2;--card:#1d2a36;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:12px}
+h1{font-size:21px;margin:0 0 8px}h2{font-size:17px;margin:16px 0 6px}
+button,select{font:inherit;color:inherit;background:var(--bg);border:2px solid #8896;border-radius:8px;padding:8px;min-height:44px;margin:4px 4px 0 0}
+button.go{border-color:var(--paint)}button:disabled{opacity:.4}
+.c{background:var(--card);border-radius:8px;padding:10px;margin-bottom:8px}
+.alert{border:3px solid #d92d20}
+</style>
+</head>
+<body>
+<main>
+<h1>Airport Ground Manager</h1>
+<select id="ap" aria-label="Airport"></select><button id="pause">Pause</button><button id="reset">Restart airport</button>
+<p><b id="top"></b><br><span id="msg" aria-live="polite">Put a waiting flight on a stand, then send your vehicles.</span></p>
+<div id="game"></div>
+</main>
+<script>
+// code: [name, start stands, max stands, largest size, seconds between arrivals]
+const AP={LHR:['London Heathrow',5,14,3,9],LGW:['London Gatwick',4,12,3,11],MAN:['Manchester',4,11,3,13],STN:['London Stansted',3,10,3,14],DUB:['Dublin',4,11,3,12],EDI:['Edinburgh',3,9,3,15],BHX:['Birmingham',3,9,3,16],BFS:['Belfast International',3,8,3,18],CWL:['Cardiff',2,6,3,24],ORK:['Cork',2,6,2,22],SNN:['Shannon',2,6,3,25],INV:['Inverness',2,4,2,28]};
+const AIR=['Puffin Air','Shamrise','Thistlejet','Albion Blue','Red Kite'];
+const PL=[0,['Harrow Wren',500],['Corrib C200',1100],['Harrow Albatross',2600]];
+// vehicle: [name, upgraded type, price, seconds]
+const V={bag:['Baggage cart','Belt loader',800,8],fuel:['Fuel bowser','Hydrant dispenser',1500,10],cat:['Catering truck','High loader',900,7],clean:['Cleaning van','Cabin crew bus',600,6],tug:['Pushback tug','Towbarless tug',1800,5],eng:['Engineer van','Mobile workshop',1600,14],fire:['Fire engine','Rapid foam tender',4000,15],med:['Ambulance','Paramedic unit',2500,15],police:['Police car','Armed response unit',2500,15]};
+const JOB={bag:'Unload bags',fuel:'Refuel',cat:'Catering',clean:'Clean cabin',load:'Load bags',tug:'Push back'};
+const EM=[['fire','Engine fire'],['med','Passenger taken ill'],['police','Security alert']];
+const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n),money=n=>'£'+n.toLocaleString();
+let code='MAN',g,paused=false,down=false,armed=0;
+try{const c=localStorage.getItem('agm-ap');if(AP[c])code=c}catch(e){}
+function fresh(){const v={};for(const k in V)v[k]={n:k=='eng'?0:1,up:0,busy:[]};return{cash:3000,rep:100,stands:Array(AP[code][1]).fill(null),q:[],next:2,v,bays:0,hangar:[],em:null,id:1}}
+function load(){g=null;try{g=JSON.parse(localStorage.getItem('agm2-'+code))}catch(e){}g=g||fresh();draw()}
+function save(){try{localStorage.setItem('agm2-'+code,JSON.stringify(g));localStorage.setItem('agm-ap',code)}catch(e){}}
+const say=t=>$('msg').textContent=t;
+const free=k=>g.v[k].n-g.v[k].busy.length;
+const secs=k=>Math.round(V[k][3]*(g.v[k].up?.6:1));
+const use=(k,t)=>g.v[k].busy.push(t);
+const vk=j=>j=='load'?'bag':j;
+// jobs open now, in order: unload, then fuel/catering/clean, then load, then push back
+function open(f){const d=f.done;if(!d.bag)return['bag'];const m=['fuel','cat','clean'].filter(j=>!d[j]);return m.length?m:!d.load?['load']:['tug']}
+const btn=(a,t,off,go)=>`<button data-a="${a}"${off?' disabled':''}${go?' class="go"':''}>${t}</button>`;
+function draw(){
+ const A=AP[code];
+ $('top').textContent=`${money(g.cash)}, reputation ${g.rep}%`;
+ $('pause').textContent=paused?'Resume':'Pause';
+ let h='';
+ if(g.em){const e=g.em,k=EM[e.t][0];h+=`<div class="c alert"><b>${EM[e.t][1]}: ${e.no}</b><br>${e.going?'Crew attending, '+e.going+'s':e.left+'s to respond<br>'+btn('em','Send '+V[k][g.v[k].up],!free(k),1)}</div>`}
+ h+='<h2>Stands</h2>'+g.stands.map((f,i)=>{let b='Empty';
+  if(f){b=`<b>${f.no}</b> ${AIR[f.a]}, ${PL[f.s][0]}<br>`;
+   if(f.fault)b+='Technical fault<br>'+btn('fix:'+i,'Repair on stand ('+free('eng')+' free)',!free('eng'),1)+btn('han:'+i,'Tow to hangar',g.hangar.length>=g.bays||!free('tug'))+btn('can:'+i,'Cancel flight');
+   else if(f.fix)b+='Engineers working, '+f.fix+'s';
+   else{for(const j in f.doing)b+=`${JOB[j]}: ${f.doing[j]}s<br>`;
+    b+=open(f).filter(j=>!f.doing[j]).map(j=>btn(`job:${i}:${j}`,JOB[j],!free(vk(j)),1)).join('')}}
+  return`<div class="c">Stand ${i+1}<br>${b}</div>`}).join('');
+ h+='<h2>Waiting to land</h2>'+(g.q.map((f,i)=>`<div class="c">${f.no} ${AIR[f.a]}, ${PL[f.s][0]}, ${f.wait}s<br>${btn('land:'+i,'Give a stand',!g.stands.includes(null),1)}</div>`).join('')||'<p>Clear skies for now.</p>');
+ h+='<h2>Vehicles and services</h2>'+Object.keys(V).map(k=>{const v=g.v[k],x=V[k];return`<div class="c">${x[v.up]}: ${free(k)} of ${v.n} free<br>${btn('buy:'+k,'Buy '+money(x[2]),g.cash<x[2])}${v.up?'':btn('up:'+k,'Upgrade to '+x[1].toLowerCase()+' '+money(x[2]*2),g.cash<x[2]*2)}</div>`}).join('');
+ const sc=2000*(g.stands.length-A[1]+1),hc=5000*(g.bays+1);
+ h+=`<h2>Buildings</h2><div class="c">Stands: ${g.stands.length} of ${A[2]}<br>${g.stands.length<A[2]?btn('stand','Build stand '+money(sc),g.cash<sc):''}</div><div class="c">Maintenance hangar bays: ${g.hangar.length} in use of ${g.bays}<br>${g.hangar.map(x=>x.no+' '+x.left+'s').join(', ')}${g.bays<3?btn('bay','Build bay '+money(hc),g.cash<hc):''}</div>`;
+ $('game').innerHTML=h;
+}
+$('game').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||paused)return;
+ const[a,i,j]=b.dataset.a.split(':'),f=g.stands[i];
+ if(a=='land'){const s=g.stands.indexOf(null);if(s<0||!g.q[i])return;g.stands[s]=Object.assign(g.q.splice(i,1)[0],{done:{},doing:{}})}
+ if(a=='job'&&f&&free(vk(j))){const t=secs(vk(j));f.doing[j]=t;use(vk(j),t)}
+ if(a=='fix'){f.fault=0;f.fix=secs('eng');use('eng',f.fix);g.cash+=600}
+ if(a=='han'){g.hangar.push({no:f.no,left:45,pay:PL[f.s][1]*2});use('tug',secs('tug'));g.stands[i]=null}
+ if(a=='can'){g.stands[i]=null;g.rep=Math.max(0,g.rep-8)}
+ if(a=='em'){const k=EM[g.em.t][0];g.em.going=secs(k);use(k,g.em.going)}
+ if(a=='buy'){g.cash-=V[i][2];g.v[i].n++}
+ if(a=='up'){g.cash-=V[i][2]*2;g.v[i].up=1}
+ if(a=='stand'){g.cash-=2000*(g.stands.length-AP[code][1]+1);g.stands.push(null)}
+ if(a=='bay'){g.cash-=5000*(g.bays+1);g.bays++}
+ save();draw()};
+function tick(){
+ const A=AP[code];
+ for(const k in V)g.v[k].busy=g.v[k].busy.map(t=>t-1).filter(t=>t>0);
+ g.stands.forEach((f,i)=>{if(!f)return;if(f.fix)f.fix--;
+  for(const j in f.doing)if(--f.doing[j]<=0){delete f.doing[j];f.done[j]=1}
+  if(f.done.tug){g.cash+=PL[f.s][1];g.rep=Math.min(100,g.rep+1);say(f.no+' departed, '+money(PL[f.s][1])+' earned.');g.stands[i]=null}});
+ g.hangar=g.hangar.filter(x=>{if(--x.left>0)return true;g.cash+=x.pay;say(x.no+' repaired, '+money(x.pay)+' earned.');return false});
+ g.q=g.q.filter(f=>{if(--f.wait>0)return true;g.rep=Math.max(0,g.rep-4);say(f.no+' diverted elsewhere.');return false});
+ if(--g.next<=0){if(g.q.length<5){const a=R(5);g.q.push({a,s:1+R(A[3]),no:AIR[a].slice(0,2).toUpperCase()+(100+R(900)),wait:60,fault:Math.random()<.08?1:0})}g.next=Math.ceil(A[4]*(.3+Math.random()*1.4))}
+ const e=g.em;
+ if(!e){if(Math.random()<.008)g.em={t:R(3),no:AIR[R(5)].slice(0,2).toUpperCase()+(100+R(900)),left:30}}
+ else if(e.going){if(--e.going<=0){g.cash+=1500;g.rep=Math.min(100,g.rep+5);say('Emergency handled, £1,500 awarded.');g.em=null}}
+ else if(--e.left<=0){g.rep=Math.max(0,g.rep-20);say('Emergency response was too slow. Reputation down.');g.em=null}
+}
+addEventListener('pointerdown',()=>down=true);
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>down=false,80)));
+$('ap').innerHTML=Object.keys(AP).map(k=>`<option value="${k}">${AP[k][0]}</option>`).join('');
+$('ap').value=code;
+$('ap').onchange=e=>{save();code=e.target.value;load();save()};
+$('pause').onclick=()=>{paused=!paused;draw()};
+$('reset').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();say('Tap restart again to erase this airport.');return}g=fresh();save();draw()};
+load();
+setInterval(()=>{if(paused||document.hidden)return;tick();save();if(!down)draw()},1000);
+</script>
+</body>
+</html>
