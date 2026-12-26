@@ -17,14 +17,61 @@ button,select{font:inherit;color:inherit;background:var(--bg);border:2px solid #
 button.go{border-color:var(--paint)}button:disabled{opacity:.4}
 .c{background:var(--card);border-radius:8px;padding:10px;margin-bottom:8px}
 .alert{border:3px solid #d92d20}
+
+:root{--bg:#071522;--ink:#edf5fc;--card:#10263a;--paint:#35a6ed;--muted:#91a9bc;--line:#25435b;color-scheme:dark}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0}main.app{max-width:none;width:100%;height:100dvh;margin:0;padding:0;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+button,select{font:inherit;color:inherit;background:#15344d;border:1px solid #31536d;border-radius:8px;padding:7px 10px;min-height:36px;margin:0;cursor:pointer}
+button.go{background:#1269a8;border-color:#48b7ff;color:#fff}button:disabled{opacity:.35}
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 10px;background:#091c2d;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:850;font-size:11px;letter-spacing:.55px;white-space:nowrap;min-width:0}
+.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:1px;font-weight:600}
+.brand-mark{display:grid;place-items:center;width:31px;height:31px;border-radius:8px;background:linear-gradient(145deg,#1788d0,#164c78);border:1px solid #55baff;color:white;font-weight:900;font-size:12px}
+.stats{display:flex;gap:12px;margin-left:auto}.stats b{display:block;font-size:12px}.stats small{display:block;color:var(--muted);font-size:8px;letter-spacing:.7px}
+.quick{display:flex;gap:5px}.quick button{width:34px;padding:4px;font-weight:800}
+.airport-view{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,#24445a 0,#132d40 42%,#0b1d2c 100%)}
+.runway{position:absolute;inset:0;overflow:hidden;opacity:.65;background:repeating-linear-gradient(145deg,transparent 0 68px,#35536a18 69px 70px)}
+.runway:before{content:"";position:absolute;width:140%;height:110px;left:-20%;top:32%;transform:rotate(-8deg);background:#172b39;border:2px solid #486073;box-shadow:0 0 0 8px #0a1a27,0 0 0 10px #3a5263}
+.runway-line{position:absolute;top:calc(32% + 52px);left:-10%;width:120%;border-top:2px dashed #b7c5ce;transform:rotate(-8deg)}
+.runway-line.second{top:calc(32% - 54px);border-top:1px solid #647e8f}
+.runway-label{position:absolute;top:12%;left:15px;color:#9bb5c8;font-size:9px;letter-spacing:1.5px}
+.stand-markers{position:absolute;top:calc(32% + 76px);left:12%;right:8%;display:flex;justify-content:space-around;transform:rotate(-8deg);color:#d8e5ee;font-size:10px}
+.stand-markers span{border-left:2px solid #d8e5ee;padding:5px 0 0 5px;height:36px}
+.status-strip{position:absolute;top:9px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 22px);padding:6px 10px;background:#081a2be8;border:1px solid #2d4c65;border-radius:9px;color:#d9e8f3;font-size:10px;white-space:nowrap;overflow:hidden}
+.status-strip #msg{overflow:hidden;text-overflow:ellipsis;color:#9eb6c8}.live-dot{width:7px;height:7px;border-radius:50%;background:#35cf91;box-shadow:0 0 8px #35cf91}
+.control-panel{position:absolute;z-index:3;top:9px;left:9px;bottom:9px;width:min(310px,calc(100% - 18px));max-height:calc(100% - 18px);overflow:auto;padding:9px;background:#091b2df2;border:1px solid #31516b;border-radius:11px;box-shadow:0 10px 30px #0007;backdrop-filter:blur(10px)}
+.control-panel h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#a8c4d8;margin:9px 0 6px;padding-bottom:5px;border-bottom:1px solid #27445b}
+.c{background:#10283c;border:1px solid #29465e;border-radius:8px;padding:8px;margin:5px 0;font-size:12px}
+.c b{color:#f2f7fb}.c button{font-size:11px;min-height:30px;padding:5px 8px;margin:5px 4px 0 0}
+.alert{border:1px solid #b74d51;background:#321e29}
+.dock{display:flex;justify-content:space-around;gap:4px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));background:#091a2a;border-top:1px solid var(--line);z-index:6}
+.dock button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;padding:4px 2px;background:transparent;border:1px solid transparent;color:#91aabd;font-size:9px}
+.dock button span{font-size:17px;line-height:18px;color:#c6d8e5}.dock button.active{background:#123b5b;border-color:#287fb5;color:#fff}.dock button.active span{color:#59bfff}
+.settings-panel{display:none;position:absolute;z-index:8;left:9px;top:56px;width:min(270px,calc(100% - 18px));padding:12px;background:#0b2033;border:1px solid #31516b;border-radius:10px;box-shadow:0 12px 30px #0008}.settings-panel.open{display:block}.settings-panel label{display:block;font-size:11px;color:#a9bfd0;margin-bottom:6px}.settings-panel select{width:100%}.settings-panel p{font-size:11px;color:var(--muted);margin:8px 0 0}
+@media(max-width:430px){.topbar{gap:7px;padding:7px}.brand{font-size:9px;letter-spacing:0}.brand-mark{width:28px;height:28px}.stats{gap:7px}.stats b{font-size:11px}.stats small{font-size:7px}.quick button{width:30px}.control-panel{width:min(285px,calc(100% - 18px));}.status-strip{top:7px;font-size:9px;max-width:calc(100% - 16px)}}
+@media(min-width:760px){.control-panel{width:330px;top:14px;left:14px;bottom:14px}.dock{justify-content:center}.dock button{flex:0 0 100px}}
 </style>
 </head>
 <body>
-<main>
-<h1>Airport Ground Manager</h1>
-<select id="ap" aria-label="Airport"></select><button id="pause">Pause</button><button id="reset">Restart airport</button>
-<p><b id="top"></b><br><span id="msg" aria-live="polite">Put a waiting flight on a stand, then send your vehicles.</span></p>
-<div id="game"></div>
+<main class="app">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">AG</span><span>AIRPORT GROUND MANAGER<small>GROUND OPERATIONS CONTROL</small></span></div>
+  <div class="stats"><div><b id="cashStat">£3,000</b><small>FUNDS</small></div><div><b id="repStat">100%</b><small>REPUTATION</small></div><div><b id="flightStat">0</b><small>FLIGHTS</small></div></div>
+  <div class="quick"><button id="pause" aria-label="Pause game">Ⅱ</button><button id="reset" aria-label="Restart airport">↻</button></div>
+</header>
+<div class="airport-view">
+  <div class="runway"><div class="runway-label">ACTIVE APRON · AIRSIDE</div><div class="runway-line"></div><div class="runway-line second"></div><div class="stand-markers"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span></div></div>
+  <div class="status-strip"><span class="live-dot"></span><b id="top"></b><span id="msg" aria-live="polite">Put a waiting flight on a stand, then send your vehicles.</span></div>
+  <aside id="game" class="control-panel"></aside>
+</div>
+<nav class="dock" aria-label="Game menu">
+  <button class="active" data-view="all"><span>⌂</span>Overview</button>
+  <button data-view="ops"><span>✈</span>Flights</button>
+  <button data-view="fleet"><span>▣</span>Fleet</button>
+  <button data-view="build"><span>▤</span>Buildings</button>
+  <button data-view="settings"><span>⚙</span>Settings</button>
+</nav>
+<div class="settings-panel" id="settingsPanel"><label for="ap">Airport</label><select id="ap" aria-label="Airport"></select><p>Choose an airport to manage its ground operations.</p></div>
 </main>
 <script>
 // code: [name, start stands, max stands, largest size, seconds between arrivals]
@@ -51,7 +98,7 @@ function open(f){const d=f.done;if(!d.bag)return['bag'];const m=['fuel','cat','c
 const btn=(a,t,off,go)=>`<button data-a="${a}"${off?' disabled':''}${go?' class="go"':''}>${t}</button>`;
 function draw(){
  const A=AP[code];
- $('top').textContent=`${money(g.cash)}, reputation ${g.rep}%`;
+ $('top').textContent=`${money(g.cash)} · ${g.rep}% reputation`;$('cashStat').textContent=money(g.cash);$('repStat').textContent=g.rep+'%';$('flightStat').textContent=g.stands.filter(Boolean).length+g.q.length;
  $('pause').textContent=paused?'Resume':'Pause';
  let h='';
  if(g.em){const e=g.em,k=EM[e.t][0];h+=`<div class="c alert"><b>${EM[e.t][1]}: ${e.no}</b><br>${e.going?'Crew attending, '+e.going+'s':e.left+'s to respond<br>'+btn('em','Send '+V[k][g.v[k].up],!free(k),1)}</div>`}
@@ -67,6 +114,7 @@ function draw(){
  const sc=2000*(g.stands.length-A[1]+1),hc=5000*(g.bays+1);
  h+=`<h2>Buildings</h2><div class="c">Stands: ${g.stands.length} of ${A[2]}<br>${g.stands.length<A[2]?btn('stand','Build stand '+money(sc),g.cash<sc):''}</div><div class="c">Maintenance hangar bays: ${g.hangar.length} in use of ${g.bays}<br>${g.hangar.map(x=>x.no+' '+x.left+'s').join(', ')}${g.bays<3?btn('bay','Build bay '+money(hc),g.cash<hc):''}</div>`;
  $('game').innerHTML=h;
+ applyView(document.querySelector('.dock button.active')?.dataset.view||'all');
 }
 $('game').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||paused)return;
  const[a,i,j]=b.dataset.a.split(':'),f=g.stands[i];
@@ -102,6 +150,15 @@ $('ap').value=code;
 $('ap').onchange=e=>{save();code=e.target.value;load();save()};
 $('pause').onclick=()=>{paused=!paused;draw()};
 $('reset').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();say('Tap restart again to erase this airport.');return}g=fresh();save();draw()};
+
+function applyView(view){
+ document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+ $('settingsPanel').classList.toggle('open',view==='settings');
+ const heads=[...$('game').querySelectorAll('h2')];
+ heads.forEach(h=>{let t=h.textContent.toLowerCase(),show=view==='all'||(view==='ops'&&(t==='stands'||t==='waiting to land'))||(view==='fleet'&&t==='vehicles and services')||(view==='build'&&t==='buildings');h.style.display=show?'':'none';let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display=show?'':'none';n=n.nextElementSibling}});
+}
+document.querySelectorAll('.dock button').forEach(b=>b.addEventListener('click',()=>applyView(b.dataset.view)));
+
 load();
 setInterval(()=>{if(paused||document.hidden)return;tick();save();if(!down)draw()},1000);
 </script>
