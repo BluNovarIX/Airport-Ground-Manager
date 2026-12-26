@@ -30,7 +30,7 @@ button.go{background:#1269a8;border-color:#48b7ff;color:#fff}button:disabled{opa
 .stats{display:flex;gap:12px;margin-left:auto}.stats b{display:block;font-size:12px}.stats small{display:block;color:var(--muted);font-size:8px;letter-spacing:.7px}
 .quick{display:flex;gap:5px}.quick button{width:34px;padding:4px;font-weight:800}
 .airport-view{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,#24445a 0,#132d40 42%,#0b1d2c 100%)}
-.runway{position:absolute;inset:0;overflow:hidden;opacity:.65;background:repeating-linear-gradient(145deg,transparent 0 68px,#35536a18 69px 70px)}
+.runway{position:absolute;inset:0;overflow:hidden;opacity:.95;transform:scale(var(--mapzoom,1));transform-origin:center;background:repeating-linear-gradient(145deg,transparent 0 68px,#35536a18 69px 70px)}
 .runway:before{content:"";position:absolute;width:140%;height:110px;left:-20%;top:32%;transform:rotate(-8deg);background:#172b39;border:2px solid #486073;box-shadow:0 0 0 8px #0a1a27,0 0 0 10px #3a5263}
 .runway-line{position:absolute;top:calc(32% + 52px);left:-10%;width:120%;border-top:2px dashed #b7c5ce;transform:rotate(-8deg)}
 .runway-line.second{top:calc(32% - 54px);border-top:1px solid #647e8f}
@@ -48,7 +48,7 @@ button.go{background:#1269a8;border-color:#48b7ff;color:#fff}button:disabled{opa
 .dock button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;padding:4px 2px;background:transparent;border:1px solid transparent;color:#91aabd;font-size:9px}
 .dock button span{font-size:17px;line-height:18px;color:#c6d8e5}.dock button.active{background:#123b5b;border-color:#287fb5;color:#fff}.dock button.active span{color:#59bfff}
 .settings-panel{display:none;position:absolute;z-index:8;left:9px;top:56px;width:min(270px,calc(100% - 18px));padding:12px;background:#0b2033;border:1px solid #31516b;border-radius:10px;box-shadow:0 12px 30px #0008}.settings-panel.open{display:block}.settings-panel label{display:block;font-size:11px;color:#a9bfd0;margin-bottom:6px}.settings-panel select{width:100%}.settings-panel p{font-size:11px;color:var(--muted);margin:8px 0 0}
-@media(max-width:430px){.topbar{gap:7px;padding:7px}.brand{font-size:9px;letter-spacing:0}.brand-mark{width:28px;height:28px}.stats{gap:7px}.stats b{font-size:11px}.stats small{font-size:7px}.quick button{width:30px}.control-panel{width:min(285px,calc(100% - 18px));}.status-strip{top:7px;font-size:9px;max-width:calc(100% - 16px)}}
+.aircraft-layer{position:absolute;inset:0;pointer-events:none}.plane-token{position:absolute;z-index:2;transform:rotate(-8deg);font-size:17px;filter:drop-shadow(0 2px 3px #000);color:#fff}.plane-token small{display:block;font-size:8px;text-align:center;color:#c7e9ff}.map-zoom{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:5px;z-index:2}.map-zoom button{width:34px;height:34px;padding:0;background:#0a2033e8;font-size:20px}.map-key{position:absolute;right:55px;bottom:18px;color:#c3d7e6;background:#0a2033c9;border:1px solid #35546b;border-radius:6px;padding:5px 7px;font-size:8px}@media(max-width:430px){.topbar{gap:7px;padding:7px}.brand{font-size:9px;letter-spacing:0}.brand-mark{width:28px;height:28px}.stats{gap:7px}.stats b{font-size:11px}.stats small{font-size:7px}.quick button{width:30px}.control-panel{width:min(285px,calc(100% - 18px));}.status-strip{top:7px;font-size:9px;max-width:calc(100% - 16px)}}
 @media(min-width:760px){.control-panel{width:330px;top:14px;left:14px;bottom:14px}.dock{justify-content:center}.dock button{flex:0 0 100px}}
 </style>
 </head>
@@ -57,10 +57,10 @@ button.go{background:#1269a8;border-color:#48b7ff;color:#fff}button:disabled{opa
 <header class="topbar">
   <div class="brand"><span class="brand-mark">AG</span><span>AIRPORT GROUND MANAGER<small>GROUND OPERATIONS CONTROL</small></span></div>
   <div class="stats"><div><b id="cashStat">£3,000</b><small>FUNDS</small></div><div><b id="repStat">100%</b><small>REPUTATION</small></div><div><b id="flightStat">0</b><small>FLIGHTS</small></div></div>
-  <div class="quick"><button id="pause" aria-label="Pause game">Ⅱ</button><button id="reset" aria-label="Restart airport">↻</button></div>
+  <div class="quick"><button id="speed" aria-label="Game speed">1×</button><button id="pause" aria-label="Pause game">Ⅱ</button><button id="reset" aria-label="Restart airport">↻</button></div>
 </header>
 <div class="airport-view">
-  <div class="runway"><div class="runway-label">ACTIVE APRON · AIRSIDE</div><div class="runway-line"></div><div class="runway-line second"></div><div class="stand-markers"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span></div></div>
+  <div class="runway" id="airportMap"><div class="runway-label" id="airportLabel">ACTIVE APRON · AIRSIDE</div><div class="runway-line"></div><div class="runway-line second"></div><div class="stand-markers" id="standMarkers"></div><div class="aircraft-layer" id="aircraftLayer"></div><div class="map-zoom"><button id="zoomIn">＋</button><button id="zoomOut">−</button></div><div class="map-key">● Occupied　○ Free　✈ Inbound</div></div>
   <div class="status-strip"><span class="live-dot"></span><b id="top"></b><span id="msg" aria-live="polite">Put a waiting flight on a stand, then send your vehicles.</span></div>
   <aside id="game" class="control-panel"></aside>
 </div>
@@ -75,7 +75,7 @@ button.go{background:#1269a8;border-color:#48b7ff;color:#fff}button:disabled{opa
 </main>
 <script>
 // code: [name, start stands, max stands, largest size, seconds between arrivals]
-const AP={LHR:['London Heathrow',5,14,3,9],LGW:['London Gatwick',4,12,3,11],MAN:['Manchester',4,11,3,13],STN:['London Stansted',3,10,3,14],DUB:['Dublin',4,11,3,12],EDI:['Edinburgh',3,9,3,15],BHX:['Birmingham',3,9,3,16],BFS:['Belfast International',3,8,3,18],CWL:['Cardiff',2,6,3,24],ORK:['Cork',2,6,2,22],SNN:['Shannon',2,6,3,25],INV:['Inverness',2,4,2,28]};
+const AP={LHR:['London Heathrow',5,14,3,8],LGW:['London Gatwick',4,12,3,10],MAN:['Manchester',4,11,3,12],STN:['London Stansted',3,10,3,13],DUB:['Dublin',4,11,3,11],EDI:['Edinburgh',3,9,3,14],BHX:['Birmingham',3,9,3,15],BFS:['Belfast International',3,8,3,17],CWL:['Cardiff',2,6,3,22],ORK:['Cork',2,6,2,20],SNN:['Shannon',2,6,3,23],INV:['Inverness',2,4,2,26],BRS:['Bristol',3,8,3,15],LBA:['Leeds Bradford',2,7,3,18],LPL:['Liverpool John Lennon',2,7,3,18],NCL:['Newcastle',3,8,3,17],GLA:['Glasgow',3,9,3,15],ABZ:['Aberdeen',3,8,3,18],EMA:['East Midlands',3,9,3,15],LTN:['London Luton',3,9,3,13],LCY:['London City',2,6,2,16],EXT:['Exeter',2,5,2,24],NWI:['Norwich',2,5,2,25],SOU:['Southampton',2,5,2,23],BHD:['Belfast City',2,6,2,20],IOM:['Isle of Man',2,5,2,24],JER:['Jersey',2,6,2,22],GCI:['Guernsey',2,5,2,25],NOC:['Ireland West',2,5,3,25],KIR:['Kerry',1,3,2,34],WAT:['Waterford',1,3,1,38]};
 const AIR=['Puffin Air','Shamrise','Thistlejet','Albion Blue','Red Kite'];
 const PL=[0,['Harrow Wren',500],['Corrib C200',1100],['Harrow Albatross',2600]];
 // vehicle: [name, upgraded type, price, seconds]
@@ -83,9 +83,9 @@ const V={bag:['Baggage cart','Belt loader',800,8],fuel:['Fuel bowser','Hydrant d
 const JOB={bag:'Unload bags',fuel:'Refuel',cat:'Catering',clean:'Clean cabin',load:'Load bags',tug:'Push back'};
 const EM=[['fire','Engine fire'],['med','Passenger taken ill'],['police','Security alert']];
 const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n),money=n=>'£'+n.toLocaleString();
-let code='MAN',g,paused=false,down=false,armed=0;
+let code='MAN',g,paused=false,down=false,armed=0,speed=1,zoom=1;
 try{const c=localStorage.getItem('agm-ap');if(AP[c])code=c}catch(e){}
-function fresh(){const v={};for(const k in V)v[k]={n:k=='eng'?0:1,up:0,busy:[]};return{cash:3000,rep:100,stands:Array(AP[code][1]).fill(null),q:[],next:2,v,bays:0,hangar:[],em:null,id:1}}
+function fresh(){const v={};for(const k in V)v[k]={n:k=='eng'?0:1,up:0,busy:[]};return{cash:5000,rep:100,stands:Array(AP[code][1]).fill(null),q:[],next:2,v,bays:0,hangar:[],em:null,id:1,departures:0}}
 function load(){g=null;try{g=JSON.parse(localStorage.getItem('agm2-'+code))}catch(e){}g=g||fresh();draw()}
 function save(){try{localStorage.setItem('agm2-'+code,JSON.stringify(g));localStorage.setItem('agm-ap',code)}catch(e){}}
 const say=t=>$('msg').textContent=t;
@@ -99,7 +99,7 @@ const btn=(a,t,off,go)=>`<button data-a="${a}"${off?' disabled':''}${go?' class=
 function draw(){
  const A=AP[code];
  $('top').textContent=`${money(g.cash)} · ${g.rep}% reputation`;$('cashStat').textContent=money(g.cash);$('repStat').textContent=g.rep+'%';$('flightStat').textContent=g.stands.filter(Boolean).length+g.q.length;
- $('pause').textContent=paused?'Resume':'Pause';
+ $('pause').textContent=paused?'▶':'Ⅱ';$('speed').textContent=speed+'×';$('airportLabel').textContent=AP[code][0].toUpperCase()+' · APRON / RUNWAY';
  let h='';
  if(g.em){const e=g.em,k=EM[e.t][0];h+=`<div class="c alert"><b>${EM[e.t][1]}: ${e.no}</b><br>${e.going?'Crew attending, '+e.going+'s':e.left+'s to respond<br>'+btn('em','Send '+V[k][g.v[k].up],!free(k),1)}</div>`}
  h+='<h2>Stands</h2>'+g.stands.map((f,i)=>{let b='Empty';
@@ -114,6 +114,9 @@ function draw(){
  const sc=2000*(g.stands.length-A[1]+1),hc=5000*(g.bays+1);
  h+=`<h2>Buildings</h2><div class="c">Stands: ${g.stands.length} of ${A[2]}<br>${g.stands.length<A[2]?btn('stand','Build stand '+money(sc),g.cash<sc):''}</div><div class="c">Maintenance hangar bays: ${g.hangar.length} in use of ${g.bays}<br>${g.hangar.map(x=>x.no+' '+x.left+'s').join(', ')}${g.bays<3?btn('bay','Build bay '+money(hc),g.cash<hc):''}</div>`;
  $('game').innerHTML=h;
+ $('standMarkers').innerHTML=Array.from({length:Math.max(g.stands.length,5)},(_,i)=>'<span>'+(i+1).toString().padStart(2,'0')+'</span>').join('');
+ $('aircraftLayer').innerHTML=g.stands.map((f,i)=>f?'<div class="plane-token" style="left:'+(12+(i%6)*13)+'%;top:'+(45+Math.floor(i/6)*15)+'%">✈<small>'+f.no+'</small></div>':'').join('')+g.q.map((f,i)=>'<div class="plane-token" style="right:'+(12+i*9)+'%;top:'+(14+i*7)+'%;color:#f5c75e">✈<small>INBOUND</small></div>').join('');
+ $('airportMap').style.setProperty('--mapzoom',zoom);
  applyView(document.querySelector('.dock button.active')?.dataset.view||'all');
 }
 $('game').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||paused)return;
@@ -134,10 +137,10 @@ function tick(){
  for(const k in V)g.v[k].busy=g.v[k].busy.map(t=>t-1).filter(t=>t>0);
  g.stands.forEach((f,i)=>{if(!f)return;if(f.fix)f.fix--;
   for(const j in f.doing)if(--f.doing[j]<=0){delete f.doing[j];f.done[j]=1}
-  if(f.done.tug){g.cash+=PL[f.s][1];g.rep=Math.min(100,g.rep+1);say(f.no+' departed, '+money(PL[f.s][1])+' earned.');g.stands[i]=null}});
+  if(f.done.tug){g.cash+=PL[f.s][1];g.rep=Math.min(100,g.rep+1);g.departures=(g.departures||0)+1;say(f.no+' departed, '+money(PL[f.s][1])+' earned.');g.stands[i]=null}});
  g.hangar=g.hangar.filter(x=>{if(--x.left>0)return true;g.cash+=x.pay;say(x.no+' repaired, '+money(x.pay)+' earned.');return false});
  g.q=g.q.filter(f=>{if(--f.wait>0)return true;g.rep=Math.max(0,g.rep-4);say(f.no+' diverted elsewhere.');return false});
- if(--g.next<=0){if(g.q.length<5){const a=R(5);g.q.push({a,s:1+R(A[3]),no:AIR[a].slice(0,2).toUpperCase()+(100+R(900)),wait:60,fault:Math.random()<.08?1:0})}g.next=Math.ceil(A[4]*(.3+Math.random()*1.4))}
+ if(--g.next<=0){if(g.q.length<5){const a=R(5);g.q.push({a,s:1+R(A[3]),no:AIR[a].slice(0,2).toUpperCase()+(100+R(900)),wait:60,fault:Math.random()<.08?1:0})}g.next=Math.ceil(A[4]*(.3+Math.random()*1.4)/speed)}
  const e=g.em;
  if(!e){if(Math.random()<.008)g.em={t:R(3),no:AIR[R(5)].slice(0,2).toUpperCase()+(100+R(900)),left:30}}
  else if(e.going){if(--e.going<=0){g.cash+=1500;g.rep=Math.min(100,g.rep+5);say('Emergency handled, £1,500 awarded.');g.em=null}}
@@ -160,7 +163,10 @@ function applyView(view){
 document.querySelectorAll('.dock button').forEach(b=>b.addEventListener('click',()=>applyView(b.dataset.view)));
 
 load();
-setInterval(()=>{if(paused||document.hidden)return;tick();save();if(!down)draw()},1000);
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;say('Game speed set to '+speed+'×');draw()};
+$('zoomIn').onclick=()=>{zoom=Math.min(1.65,+(zoom+.15).toFixed(2));$('airportMap').style.setProperty('--mapzoom',zoom)};
+$('zoomOut').onclick=()=>{zoom=Math.max(.8,+(zoom-.15).toFixed(2));$('airportMap').style.setProperty('--mapzoom',zoom)};
+setInterval(()=>{if(paused||document.hidden)return;for(let n=0;n<speed;n++)tick();save();if(!down)draw()},1000);
 </script>
 </body>
 </html>
